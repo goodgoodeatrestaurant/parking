@@ -17,7 +17,7 @@
 --field:#d9e8cf;--label:#4a4d52;--halo:#ffffff}
 
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:hidden;overflow-x:clip}
 h1,h2,h3,p{margin:0}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--park);outline-offset:2px}
@@ -28,8 +28,8 @@ a{color:inherit}
 
 <style>
 header{padding:18px 16px 12px;max-width:1240px;margin:0 auto}
-header h1{font-size:clamp(24px,5vw,36px);font-weight:900;line-height:1.1;letter-spacing:.01em;display:flex;align-items:center;gap:12px}
-header h1 img{width:clamp(44px,9vw,56px);height:auto;flex:none}
+header h1{font-size:30px;font-size:clamp(24px,5vw,36px);font-weight:900;line-height:1.1;letter-spacing:.01em;display:flex;align-items:center;gap:12px}
+header h1 img{width:50px;width:clamp(44px,9vw,56px);height:auto;flex:none}
 header p{color:var(--mute);margin-top:6px;font-size:15px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px 24px;display:grid;gap:16px}
 @media(min-width:900px){.wrap{grid-template-columns:minmax(0,1fr) 380px;align-items:start}.mapbox{position:sticky;top:16px}}
@@ -43,7 +43,7 @@ header p{color:var(--mute);margin-top:6px;font-size:15px}
 
 <style>
 .mapbox{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--ground)}
-#map{height:min(62vh,620px);height:min(62svh,620px);min-height:340px;background:var(--ground);font-family:inherit}
+#map{height:62vh;max-height:620px;height:min(62svh,620px);min-height:340px;background:var(--ground);font-family:inherit}
 @media(min-width:900px){#map{height:calc(100vh - 150px);height:calc(100svh - 150px);max-height:760px}}
 .north{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px 5px 2px;box-shadow:0 1px 4px #0002;line-height:0}
 .north text{font:800 13px "Noto Sans TC",sans-serif;fill:var(--ink)}
@@ -101,8 +101,8 @@ header p{color:var(--mute);margin-top:6px;font-size:15px}
 .feetag{display:inline-block;vertical-align:middle;margin-left:8px;font-size:12px;font-weight:700;line-height:1;color:#8a5a00;background:#fff4d6;border:1px solid #f0d48a;border-radius:6px;padding:4px 6px}
 .leaflet-popup-content .addr2{margin-top:4px;color:var(--mute)}
 .steps{margin:0;padding-left:1.4em;font-size:14px;color:var(--mute);display:grid;gap:2px}
-.rtc{stroke:#fff;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:calc(min(var(--k),1.2) * 8px);opacity:.9}
-.rt{stroke:var(--park);stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:calc(min(var(--k),1.2) * 5px);stroke-dasharray:1 calc(min(var(--k),1.2) * 9px)}
+.rtc{stroke:#fff;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:calc(var(--kr) * 8px);opacity:.9}
+.rt{stroke:var(--park);stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:calc(var(--kr) * 5px);stroke-dasharray:1 calc(var(--kr) * 9px)}
 .leaflet-popup-content .walk{margin-top:6px}
 </style>
 <section class="list" id="list" aria-label="地點清單"></section>
@@ -292,7 +292,7 @@ function fit(){map.setMinZoom(15);map.fitBounds(bounds,{...FITPAD,animate:false}
 fit();
 
 const el=map.getContainer();
-const setK=()=>el.style.setProperty('--k',Math.pow(2,map.getZoom()-17).toFixed(3));
+const setK=()=>{const k=Math.pow(2,map.getZoom()-17);el.style.setProperty('--k',k.toFixed(3));el.style.setProperty('--kr',Math.min(k,1.2).toFixed(3))};
 setK();
 
 L.polygon(FIELD,{className:'fld',interactive:false,stroke:false,fillOpacity:1}).addTo(map);
