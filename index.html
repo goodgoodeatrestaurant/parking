@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#15171a);--ink:light-dark(#1b1c1e,#eceae6);--mute:light-dark(#5d6168,#a3a7ad);
---line:light-dark(#e3e1dc,#2c3036);--card:light-dark(#faf9f6,#1d2024);
---store:#cf0a1c;--park:light-dark(#1c58b8,#5b93ee);--parkbg:light-dark(#e8effa,#1c2a40);
---ground:light-dark(#efede7,#202328);--road:light-dark(#ffffff,#3b4048);--case:light-dark(#d2cec5,#16181b);
---field:light-dark(#d9e8cf,#24332a);--label:light-dark(#4a4d52,#c9ccd1);--halo:light-dark(#ffffff,#202328)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;
+--bg:#ffffff;--ink:#1b1c1e;--mute:#5d6168;
+--line:#e3e1dc;--card:#faf9f6;
+--store:#cf0a1c;--park:#1c58b8;--parkbg:#e8effa;
+--ground:#efede7;--road:#ffffff;--case:#d2cec5;
+--field:#d9e8cf;--label:#4a4d52;--halo:#ffffff}
+
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
 h1,h2,h3,p{margin:0}
@@ -43,13 +43,13 @@ header p{color:var(--mute);margin-top:6px;font-size:15px}
 
 <style>
 .mapbox{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--ground)}
-#map{height:min(62svh,620px);min-height:340px;background:var(--ground);font-family:inherit}
-@media(min-width:900px){#map{height:calc(100svh - 150px);max-height:760px}}
+#map{height:min(62vh,620px);height:min(62svh,620px);min-height:340px;background:var(--ground);font-family:inherit}
+@media(min-width:900px){#map{height:calc(100vh - 150px);height:calc(100svh - 150px);max-height:760px}}
 .north{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px 5px 2px;box-shadow:0 1px 4px #0002;line-height:0}
 .north text{font:800 13px "Noto Sans TC",sans-serif;fill:var(--ink)}
 .reset{position:absolute;right:10px;bottom:26px;z-index:500;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 1px 4px #0002}
 .leaflet-container{background:var(--ground)}
-.leaflet-control-attribution{font-size:11px;background:color-mix(in srgb,var(--bg) 85%,transparent)!important;color:var(--mute)}
+.leaflet-control-attribution{font-size:11px;background:rgba(255,255,255,.85)!important;color:var(--mute)}
 .leaflet-control-attribution a{color:var(--mute)}
 .leaflet-bar a{background:var(--bg);color:var(--ink);border-color:var(--line)}
 .leaflet-bar a,.leaflet-touch .leaflet-bar a{width:40px;height:40px;line-height:40px}
@@ -98,7 +98,7 @@ header p{color:var(--mute);margin-top:6px;font-size:15px}
 .see{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .hint{font-size:13px;color:var(--mute);padding:2px 2px 0}
 .walk{font-size:15px}.walk b{color:var(--park)}
-.feetag{display:inline-block;vertical-align:middle;margin-left:8px;font-size:12px;font-weight:700;line-height:1;color:light-dark(#8a5a00,#f0c060);background:light-dark(#fff4d6,#3a2f14);border:1px solid light-dark(#f0d48a,#6b5520);border-radius:6px;padding:4px 6px}
+.feetag{display:inline-block;vertical-align:middle;margin-left:8px;font-size:12px;font-weight:700;line-height:1;color:#8a5a00;background:#fff4d6;border:1px solid #f0d48a;border-radius:6px;padding:4px 6px}
 .leaflet-popup-content .addr2{margin-top:4px;color:var(--mute)}
 .steps{margin:0;padding-left:1.4em;font-size:14px;color:var(--mute);display:grid;gap:2px}
 .rtc{stroke:#fff;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:calc(min(var(--k),1.2) * 8px);opacity:.9}
@@ -420,7 +420,7 @@ for(const p of PARKS){
 // 卡片
 const list=document.getElementById('list');
 function renderList(){
- const on=document.querySelector('.card.on')?.id;
+ const onEl=document.querySelector('.card.on'),on=onEl?onEl.id:null;
  list.innerHTML=
  '<article class="card store" id="c-store"><div class="hd"><span class="no"><img src="'+LOGO+'" alt=""></span><div><h2>'+esc(STORE.name)+'</h2><p class="addr">'+esc(STORE.addr)+'</p></div></div>'
  +'<div class="row">'+goBtn(STORE,false)+'<button class="see" data-id="store" type="button">在地圖上看</button></div></article>'
