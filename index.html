@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>咕咕義小餐館附近停車場</title>
 <meta name="claude:search" content="A parking map for a small restaurant: an interactive street map showing the restaurant and three nearby car parks, with only roads and road names drawn. Tap a marker or card to see the address and open walking directions in Google Maps. Clean light map with the restaurant logo and blue P badges set beside each spot with a pointer to the exact location, dotted walking routes, and parking cards below or beside the map.">
-<script>window.__errs=[];window.addEventListener('error',function(e){window.__errs.push((e.message||'error')+' @'+(e.filename||'').split('/').pop()+':'+(e.lineno||''))},true);window.addEventListener('unhandledrejection',function(e){window.__errs.push('promise: '+(e.reason&&e.reason.message||e.reason))});</script>
+<script>window.__errs=[];window.__step='head';window.addEventListener('error',function(e){window.__errs.push((e.message||'resource error '+((e.target&&(e.target.src||e.target.href))||''))+' @'+(e.filename||'').split('/').pop()+':'+(e.lineno||'')+':'+(e.colno||''))},true);window.addEventListener('unhandledrejection',function(e){window.__errs.push('promise: '+(e.reason&&e.reason.message||e.reason))});
+if(/[?&]debug=1/.test(location.search)){window.addEventListener('load',function(){setTimeout(function(){var b=document.getElementById('dbg');if(!b){b=document.createElement('pre');b.id='dbg';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;max-height:45vh;overflow:auto;margin:0;padding:10px;background:#111;color:#0f0;font:12px/1.45 monospace;white-space:pre-wrap;border-radius:8px';document.body.appendChild(b)}
+if(!window.__mapInfo){b.textContent=['版本 2026.12.18-d（地圖程式未完成）',navigator.userAgent,'Leaflet 載入: '+(typeof L!=='undefined'),'停在步驟: '+window.__step,'步驟: '+window.__step,'錯誤: '+(window.__errs.length?window.__errs.join(' | '):'無')].join('\n')}},1500)})}</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
@@ -280,6 +282,7 @@ const FIELD=[[673,995],[670,991],[564,992],[555,1006],[546,1027],[543,1038],[543
 
 const all=[STORE,...PARKS];
 const bounds=L.latLngBounds(all.map(p=>[p.lat,p.lng]));
+window.__step='建立地圖';
 const map=L.map('map',{zoomControl:false,attributionControl:true,minZoom:15,maxZoom:18.5,zoomSnap:.25,zoomDelta:.5,
  preferCanvas:false});
 L.control.zoom({position:'bottomleft'}).addTo(map);
@@ -289,13 +292,17 @@ new North({position:'topleft'}).addTo(map);
 map.attributionControl.setPrefix(false).addAttribution('道路資料 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors');
 // 預設：剛好放得下四個地點（含名稱牌）的最大縮放；這也是最遠能拉到的範圍
 const FITPAD={paddingTopLeft:[72,58],paddingBottomRight:[72,84]};
+window.__step='fit 定義';
 function fit(){map.setMinZoom(15);map.fitBounds(bounds,{...FITPAD,animate:false});map.setMinZoom(map.getZoom())}
+window.__step='fit 執行';
 fit();
+window.__step='setK';
 
 const el=map.getContainer();
 const setK=()=>{const k=Math.pow(2,map.getZoom()-17);el.style.setProperty('--k',k.toFixed(3));el.style.setProperty('--kr',Math.min(k,1.2).toFixed(3))};
 setK();
 
+window.__step='畫道路';
 L.polygon(FIELD,{className:'fld',interactive:false,stroke:false,fillOpacity:1}).addTo(map);
 const order={V:0,R:1,T:2,S:3};
 const sorted=[...ways].sort((a,b)=>order[a.c]-order[b.c]);
@@ -362,6 +369,7 @@ const placeURL=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURICo
 const goBtn=(p,flex)=>'<a class="go"'+(flex?' style="display:flex"':'')+' href="'+esc(placeURL(p))+'" target="_blank" rel="noopener">在 Google 地圖開啟</a>';
 const FEETAG='<span class="feetag">付費</span>';
 
+window.__step='地點標記';
 // 地點標記
 const markers={};
 function popup(p){
@@ -434,7 +442,9 @@ function renderList(){
 ;
  if(on){const c=document.getElementById(on);if(c)c.classList.add('on')}
 }
+window.__step='卡片';
 renderList();
+window.__step='卡片完成';
 
 const routeLayer=L.layerGroup().addTo(map);
 let current=null;
@@ -466,23 +476,26 @@ document.getElementById('reset').addEventListener('click',()=>{current=null;map.
 
 map.on('zoomend',()=>{setK();placeIcons()});
 map.on('moveend zoomend resize',drawLabels);
+window.__step='擺放圖示';
 placeIcons();
+window.__step='路名';
 drawLabels();
+window.__step='完成';
 // 版面穩定後再對齊一次（避免手機上初始尺寸為 0）
 window.addEventListener('load',()=>{map.invalidateSize();fit();setK();placeIcons();drawLabels()});
 // 診斷模式：網址加上 ?debug=1 才顯示
 if(/[?&]debug=1/.test(location.search)){
- const box=document.createElement('pre');
+ window.__mapInfo=1;const box=document.getElementById('dbg')||document.createElement('pre');box.id='dbg';
  box.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;max-height:45vh;overflow:auto;margin:0;padding:10px;background:#111;color:#0f0;font:12px/1.45 monospace;white-space:pre-wrap;border-radius:8px';
  document.body.appendChild(box);
  const show=()=>{const m=document.getElementById('map'),cs=getComputedStyle(m),sz=map.getSize(),c=map.getCenter();
   const paths=document.querySelectorAll('#map path').length,rd=document.querySelector('#map path.rd');
-  box.textContent=['版本 '+'2026.12.18-c',navigator.userAgent,
+  box.textContent=['版本 '+'2026.12.18-d',navigator.userAgent,
    'map 尺寸 '+m.clientWidth+'x'+m.clientHeight+' / leaflet '+sz.x+'x'+sz.y,
    'zoom '+map.getZoom()+' min '+map.getMinZoom()+' center '+c.lat.toFixed(5)+','+c.lng.toFixed(5),
    '道路 path 數 '+paths+(rd?' 第一條 stroke='+getComputedStyle(rd).stroke+' width='+getComputedStyle(rd).strokeWidth+' d長度='+(rd.getAttribute('d')||'').length:''),
    'map 底色 '+cs.backgroundColor+' --k='+m.style.getPropertyValue('--k'),
-   '錯誤: '+(window.__errs.length?window.__errs.join(' | '):'無')].join('\n')};
+   '步驟: '+window.__step,'錯誤: '+(window.__errs.length?window.__errs.join(' | '):'無')].join('\n')};
  show();setTimeout(show,1500);map.on('moveend',show);
 }
 }
