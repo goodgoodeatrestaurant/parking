@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>咕咕義小餐館附近停車場</title>
 <meta name="claude:search" content="A parking map for a small restaurant: an interactive street map showing the restaurant and three nearby car parks, with only roads and road names drawn. Tap a marker or card to see the address and open walking directions in Google Maps. Clean light map with the restaurant logo and blue P badges set beside each spot with a pointer to the exact location, dotted walking routes, and parking cards below or beside the map.">
+<script>window.__errs=[];window.addEventListener('error',function(e){window.__errs.push((e.message||'error')+' @'+(e.filename||'').split('/').pop()+':'+(e.lineno||''))},true);window.addEventListener('unhandledrejection',function(e){window.__errs.push('promise: '+(e.reason&&e.reason.message||e.reason))});</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
@@ -467,6 +468,23 @@ map.on('zoomend',()=>{setK();placeIcons()});
 map.on('moveend zoomend resize',drawLabels);
 placeIcons();
 drawLabels();
+// 版面穩定後再對齊一次（避免手機上初始尺寸為 0）
+window.addEventListener('load',()=>{map.invalidateSize();fit();setK();placeIcons();drawLabels()});
+// 診斷模式：網址加上 ?debug=1 才顯示
+if(/[?&]debug=1/.test(location.search)){
+ const box=document.createElement('pre');
+ box.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;max-height:45vh;overflow:auto;margin:0;padding:10px;background:#111;color:#0f0;font:12px/1.45 monospace;white-space:pre-wrap;border-radius:8px';
+ document.body.appendChild(box);
+ const show=()=>{const m=document.getElementById('map'),cs=getComputedStyle(m),sz=map.getSize(),c=map.getCenter();
+  const paths=document.querySelectorAll('#map path').length,rd=document.querySelector('#map path.rd');
+  box.textContent=['版本 '+'2026.12.18-c',navigator.userAgent,
+   'map 尺寸 '+m.clientWidth+'x'+m.clientHeight+' / leaflet '+sz.x+'x'+sz.y,
+   'zoom '+map.getZoom()+' min '+map.getMinZoom()+' center '+c.lat.toFixed(5)+','+c.lng.toFixed(5),
+   '道路 path 數 '+paths+(rd?' 第一條 stroke='+getComputedStyle(rd).stroke+' width='+getComputedStyle(rd).strokeWidth+' d長度='+(rd.getAttribute('d')||'').length:''),
+   'map 底色 '+cs.backgroundColor+' --k='+m.style.getPropertyValue('--k'),
+   '錯誤: '+(window.__errs.length?window.__errs.join(' | '):'無')].join('\n')};
+ show();setTimeout(show,1500);map.on('moveend',show);
+}
 }
 </script>
 </body>
